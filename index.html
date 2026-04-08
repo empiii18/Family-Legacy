@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Legacy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #121212;
+            --accent-color: #7c3aed;
+            --accent-light: #a78bfa;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--primary-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 3px solid rgba(124, 58, 237, 0.2);
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0b2e 100%);
+            overflow: hidden;
+        }
+
+        .bg-particle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--accent-color);
+            opacity: 0.1;
+            filter: blur(10px);
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            padding: 15px 40px;
+            background: rgba(10, 10, 10, 0.95);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 900;
+            letter-spacing: -2px;
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-light) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1.5s ease forwards;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+            margin-bottom: 50px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1.5s ease 0.3s forwards;
+        }
+
+        .family-badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 50px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1.5s ease 0.6s forwards;
+        }
+
+        .family-badge {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--accent-light);
+            transition: all 0.3s ease;
+        }
+
+        .family-badge:hover {
+            background: rgba(124, 58, 237, 0.2);
+            border-color: var(--accent-color);
+            transform: translateY(-3px);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            animation: fadeInUp 1.5s ease 0.9s forwards;
+        }
+
+        .scroll-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .scroll-icon {
+            width: 30px;
+            height: 50px;
+            border: 2px solid var(--accent-color);
+            border-radius: 25px;
+            position: relative;
+        }
+
+        .scroll-icon::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 10px;
+            background: var(--accent-color);
+            border-radius: 3px;
+            animation: scrollDown 2s infinite;
+        }
+
+        @keyframes scrollDown {
+            0% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+        }
+
+        /* Sections */
+        .section {
+            padding: 100px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+            text-align: center;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+        }
+
+        /* Family Grid */
+        .family-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .family-member {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .family-member::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent, rgba(124, 58, 237, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .family-member:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3);
+        }
+
+        .family-member:hover::before {
+            opacity: 1;
+        }
+
+        .member-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .member-role {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--secondary-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .modal-info {
+            margin-bottom: 20px;
+        }
+
+        .modal-info p {
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .modal-info strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .modal-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+
+        .status-active {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid #22c55e;
+        }
+
+        .status-inactive {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .status-legendary {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 1px solid #fbbf24;
+        }
+
+        /* Children Section */
+        .children-section {
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .children-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--accent-light);
+        }
+
+        .children-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .child-name {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .child-name:hover {
+            background: rgba(124, 58, 237, 0.2);
+            border-color: var(--accent-color);
+            transform: translateY(-3px);
+        }
+
+        /* Footer */
+        footer {
+            padding: 50px 20px;
+            text-align: center;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .social-link {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: var(--accent-color);
+            color: var(--text-primary);
+            transform: translateY(-5px);
+        }
+
+        .copyright {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-title {
+                font-size: 3rem;
+            }
+
+            .family-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 60px 20px;
+            }
+        }
+
+        /* Scrollbar Styling */
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: var(--primary-bg);
+            border-radius: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-light);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Animated Background -->
+    <div class="bg-animation" id="bgAnimation"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <div class="logo">Family Legacy</div>
+            <div class="nav-links">
+                <a href="#hero" class="nav-link">Home</a>
+                <a href="#yoshinaga-siblings" class="nav-link">Yoshinaga</a>
+                <a href="#vercinelli-pollo" class="nav-link">Vercinelli</a>
+                <a href="#hayasaka" class="nav-link">Hayasaka</a>
+                <a href="#hara-scaletta" class="nav-link">Hara-Scaletta</a>
+                <a href="#yoshinaga-scaletta" class="nav-link">Yoshinaga-Scaletta</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <h1 class="hero-title">Family Legacy</h1>
+        <p class="hero-subtitle">United Through Blood & Bond</p>
+        <div class="family-badges">
+            <div class="family-badge">Yoshinaga</div>
+            <div class="family-badge">Vercinelli</div>
+            <div class="family-badge">Pollo</div>
+            <div class="family-badge">Hayasaka</div>
+            <div class="family-badge">Hara</div>
+            <div class="family-badge">Scaletta</div>
+        </div>
+        <div class="scroll-indicator">
+            <span class="scroll-text">Explore Families</span>
+            <div class="scroll-icon"></div>
+        </div>
+    </section>
+
+    <!-- Yoshinaga Siblings Section -->
+    <section class="section" id="yoshinaga-siblings">
+        <h2 class="section-title">Yoshinaga Siblings</h2>
+        <div class="family-grid">
+            <div class="family-member" data-member-id="zyler">
+                <h3 class="member-name">Zyler</h3>
+                <p class="member-role">Sibling</p>
+            </div>
+            <div class="family-member" data-member-id="raiden">
+                <h3 class="member-name">Raiden</h3>
+                <p class="member-role">Sibling</p>
+            </div>
+            <div class="family-member" data-member-id="zero">
+                <h3 class="member-name">Zero</h3>
+                <p class="member-role">Sibling</p>
+            </div>
+            <div class="family-member" data-member-id="xavier">
+                <h3 class="member-name">Xavier</h3>
+                <p class="member-role">Sibling</p>
+            </div>
+            <div class="family-member" data-member-id="yukihiro">
+                <h3 class="member-name">Yukihiro</h3>
+                <p class="member-role">Sibling</p>
+            </div>
+            <div class="family-member" data-member-id="dlo">
+                <h3 class="member-name">DLo</h3>
+                <p class="member-role">Sibling</p>
+            </div>
+            <div class="family-member" data-member-id="ramen">
+                <h3 class="member-name">Ramen</h3>
+                <p class="member-role">Sibling</p>
+            </div>
+            <div class="family-member" data-member-id="kizaru">
+                <h3 class="member-name">Kizaru</h3>
+                <p class="member-role">Sibling</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vercinelli - Pollo Section -->
+    <section class="section" id="vercinelli-pollo">
+        <h2 class="section-title">Vercinelli - Pollo</h2>
+        <div class="family-grid">
+            <div class="family-member" data-member-id="navi">
+                <h3 class="member-name">𝐍𝐚𝐯𝐢</h3>
+                <p class="member-role">Father</p>
+            </div>
+            <div class="family-member" data-member-id="candy">
+                <h3 class="member-name">𝐂𝐚𝐧𝐝𝐲</h3>
+                <p class="member-role">Mother</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hayasaka Section -->
+    <section class="section" id="hayasaka">
+        <h2 class="section-title">Hayasaka</h2>
+        <div class="family-grid">
+            <div class="family-member" data-member-id="ai">
+                <h3 class="member-name">Ai</h3>
+                <p class="member-role">Mother</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hara - Scaletta Section -->
+    <section class="section" id="hara-scaletta">
+        <h2 class="section-title">Hara - Scaletta</h2>
+        <div class="family-grid">
+            <div class="family-member" data-member-id="vito">
+                <h3 class="member-name">Vito</h3>
+                <p class="member-role">Father</p>
+            </div>
+            <div class="family-member" data-member-id="caitlyn">
+                <h3 class="member-name">Caitlyn</h3>
+                <p class="member-role">Mother</p>
+            </div>
+        </div>
+        
+        <div class="children-section">
+            <h3 class="children-title">Hara - Scaletta Siblings</h3>
+            <div class="children-list">
+                <div class="child-name" data-member-id="junson">Junson</div>
+                <div class="child-name" data-member-id="zoe">Zoe</div>
+                <div class="child-name" data-member-id="potatoo">Potatoo</div>
+                <div class="child-name" data-member-id="ying">Ying</div>
+                <div class="child-name" data-member-id="gred">Gred</div>
+                <div class="child-name" data-member-id="red">Red</div>
+                <div class="child-name" data-member-id="sylvie">Sylvie</div>
+                <div class="child-name" data-member-id="kilshin">Kilshin</div>
+                <div class="child-name" data-member-id="yhaji">Yhaji</div>
+                <div class="child-name" data-member-id="yana">Yana</div>
+                <div class="child-name" data-member-id="nieve">Nieve</div>
+                <div class="child-name" data-member-id="lilith2">Lilith</div>
+                <div class="child-name" data-member-id="ali">Ali</div>
+                <div class="child-name" data-member-id="schanz">Schanz</div>
+                <div class="child-name" data-member-id="xylon">Xylon</div>
+                <div class="child-name" data-member-id="sydmu">Sydmu</div>
+            </div>
+            
+            <h3 class="children-title" style="margin-top: 30px;">Zoe's Children</h3>
+            <div class="children-list">
+                <div class="child-name" data-member-id="lex">Lex</div>
+                <div class="child-name" data-member-id="zach">Zach</div>
+                <div class="child-name" data-member-id="nikko">Nikko</div>
+                <div class="child-name" data-member-id="rose">Rose</div>
+                <div class="child-name" data-member-id="angel">Angel</div>
+                <div class="child-name" data-member-id="luna">Luna</div>
+                <div class="child-name" data-member-id="chin">Chin</div>
+            </div>
+            
+            <h3 class="children-title" style="margin-top: 30px;">Potatoo's Children</h3>
+            <div class="children-list">
+                <div class="child-name" data-member-id="stanlie">Stanlie</div>
+                <div class="child-name" data-member-id="kylo">Kylo</div>
+                <div class="child-name" data-member-id="yuno">Yuno</div>
+                <div class="child-name" data-member-id="reigo">Reigo</div>
+                <div class="child-name" data-member-id="harry">Harry</div>
+                <div class="child-name" data-member-id="makoy">Makoy</div>
+            </div>
+            
+            <h3 class="children-title" style="margin-top: 30px;">Red's Children</h3>
+            <div class="children-list">
+                <div class="child-name" data-member-id="lucio">Lucio</div>
+                <div class="child-name" data-member-id="drag">Drag</div>
+            </div>
+            
+            <h3 class="children-title" style="margin-top: 30px;">Xylon's Children</h3>
+            <div class="children-list">
+                <div class="child-name" data-member-id="gabriel">Gabriel</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Yoshinaga - Scaletta Section -->
+    <section class="section" id="yoshinaga-scaletta">
+        <h2 class="section-title">Yoshinaga - Scaletta</h2>
+        <div class="family-grid">
+            <div class="family-member" data-member-id="dexie">
+                <h3 class="member-name">𝘋𝘦𝘹𝘪𝘦</h3>
+                <p class="member-role">Mommy</p>
+            </div>
+            <div class="family-member" data-member-id="lilith">
+                <h3 class="member-name">Lilith</h3>
+                <p class="member-role">Mom</p>
+            </div>
+        </div>
+        
+        <div class="children-section">
+            <h3 class="children-title">Yoshinaga - Scaletta Siblings</h3>
+            <div class="children-list">
+                <div class="child-name" data-member-id="kenji">Kenji</div>
+                <div class="child-name" data-member-id="mateo">Mateo</div>
+                <div class="child-name" data-member-id="neal">Neal</div>
+                <div class="child-name" data-member-id="rich">Rich</div>
+                <div class="child-name" data-member-id="jco">Jco</div>
+                <div class="child-name" data-member-id="justine">Justine</div>
+                <div class="child-name" data-member-id="kiwei">Kiwei</div>
+                <div class="child-name" data-member-id="wayde">Wayde</div>
+                <div class="child-name" data-member-id="hans">Hans</div>
+                <div class="child-name" data-member-id="renzle">Renzle</div>
+                <div class="child-name" data-member-id="radj">Radj</div>
+            </div>
+            
+            <h3 class="children-title" style="margin-top: 30px;">Kenji's Children</h3>
+            <div class="children-list">
+                <div class="child-name" data-member-id="beelzebub">Beelzebub</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p class="copyright">© 2025 Trivox Studios. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div class="modal" id="memberModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title" id="modalTitle">Name</h2>
+            <div class="modal-info">
+                <p><strong>Role:</strong> <span id="modalRole">Role</span></p>
+                <p><strong>Status:</strong> <span id="modalStatus"></span></p>
+                <p><strong>Joined:</strong> <span id="modalJoined">2023</span></p>
+                <p><strong>Description:</strong> <span id="modalDescription">Description</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Family member data with unique information
+        const familyMembersData = {
+            // Yoshinaga Siblings
+            zyler: {
+                name: "Zyler",
+                role: "Sibling",
+                status: "active",
+                joined: "2020",
+                description: "The eldest of the Yoshinaga siblings, known for leadership and wisdom. Always protecting the family and making strategic decisions for our future."
+            },
+            raiden: {
+                name: "Raiden",
+                role: "Sibling",
+                status: "active",
+                joined: "2021",
+                description: "A fierce protector with a heart of gold. Raiden brings strength and courage to the family, always ready to defend our honor."
+            },
+            zero: {
+                name: "Zero",
+                role: "Sibling",
+                status: "legendary",
+                joined: "2019",
+                description: "A mysterious figure with unparalleled skills. Zero operates in the shadows, ensuring the family's safety through unique methods."
+            },
+            xavier: {
+                name: "Xavier",
+                role: "Sibling",
+                status: "active",
+                joined: "2022",
+                description: "The tech genius of the family. Xavier manages our digital presence and ensures we stay ahead in the modern world."
+            },
+            yukihiro: {
+                name: "Yukihiro",
+                role: "Sibling",
+                status: "active",
+                joined: "2021",
+                description: "A creative soul who brings art and culture to our family. Yukihiro's artistic vision enriches our legacy."
+            },
+            dlo: {
+                name: "DLo",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "The family's social butterfly. DLo connects us with other families and builds important alliances."
+            },
+            ramen: {
+                name: "Ramen",
+                role: "Sibling",
+                status: "active",
+                joined: "2022",
+                description: "Known for bringing warmth and comfort to family gatherings. Ramen's cooking brings everyone together."
+            },
+            kizaru: {
+                name: "Kizaru",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "A strategic thinker with a unique perspective. Kizaru helps navigate complex family decisions."
+            },
+            // Vercinelli - Pollo
+            navi: {
+                name: "𝐍𝐚𝐯𝐢",
+                role: "Father",
+                status: "active",
+                joined: "2021",
+                description: "A guiding light for the Vercinelli-Pollo branch. Navi's wisdom helps maintain balance between families."
+            },
+            candy: {
+                name: "𝐂𝐚𝐧𝐝𝐲",
+                role: "Mother",
+                status: "active",
+                joined: "2022",
+                description: "Sweet but strong, Candy brings joy and resilience to our extended family. A beloved member of all."
+            },
+            // Hayasaka
+            ai: {
+                name: "Ai",
+                role: "Mother",
+                status: "legendary",
+                joined: "2020",
+                description: "The heart of the Hayasaka line. Ai's compassion and intelligence have saved our family countless times."
+            },
+            // Hara - Scaletta
+            vito: {
+                name: "Vito",
+                role: "Father",
+                status: "active",
+                joined: "2019",
+                description: "A pillar of strength in the Hara-Scaletta union. Vito's leadership has guided us through challenging times."
+            },
+            caitlyn: {
+                name: "Caitlyn",
+                role: "Mother",
+                status: "active",
+                joined: "2020",
+                description: "The strategist who sees the bigger picture. Caitlyn's planning ensures our family's prosperity."
+            },
+            // Hara - Scaletta Siblings
+            junson: {
+                name: "Junson",
+                role: "Sibling",
+                status: "active",
+                joined: "2021",
+                description: "A loyal protector of the family values. Junson stands firm in our traditions."
+            },
+            zoe: {
+                name: "Zoe",
+                role: "Sibling",
+                status: "active",
+                joined: "2022",
+                description: "A nurturing mother figure to many. Zoe's love extends beyond her immediate children to the entire family."
+            },
+            potatoo: {
+                name: "Potatoo",
+                role: "Sibling",
+                status: "active",
+                joined: "2022",
+                description: "Unconventional but effective. Potatoo brings unique solutions to family problems."
+            },
+            ying: {
+                name: "Ying",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "Balance and harmony personified. Ying ensures peace within the family."
+            },
+            gred: {
+                name: "Gred",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "A reliable member who always delivers. Gred's dependability is family legend."
+            },
+            red: {
+                name: "Red",
+                role: "Sibling",
+                status: "active",
+                joined: "2021",
+                description: "Passionate and fierce, Red fights for family honor with unwavering dedication."
+            },
+            sylvie: {
+                name: "Sylvie",
+                role: "Sibling",
+                status: "active",
+                joined: "2022",
+                description: "Elegant and graceful, Sylvie represents the refined side of our family heritage."
+            },
+            kilshin: {
+                name: "Kilshin",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "A rising star in the family. Kilshin shows great promise for our future."
+            },
+            yhaji: {
+                name: "Yhaji",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "Mysterious and intriguing, Yhaji keeps the family interesting with their enigmatic presence."
+            },
+            yana: {
+                name: "Yana",
+                role: "Sibling",
+                status: "active",
+                joined: "2022",
+                description: "A peacemaker who resolves conflicts. Yana's diplomacy has saved many family relationships."
+            },
+            nieve: {
+                name: "Nieve",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "Pure of heart and intention. Nieve reminds us of our family's core values."
+            },
+            lilith2: {
+                name: "Lilith",
+                role: "Sibling",
+                status: "legendary",
+                joined: "2020",
+                description: "A powerful figure with deep connections to our family's mystical past. Lilith's knowledge is invaluable."
+            },
+            ali: {
+                name: "Ali",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "Quick-witted and clever, Ali solves problems that others can't even see."
+            },
+            schanz: {
+                name: "Schanz",
+                role: "Sibling",
+                status: "active",
+                joined: "2022",
+                description: "A steady hand in turbulent times. Schanz provides stability when we need it most."
+            },
+            xylon: {
+                name: "Xylon",
+                role: "Sibling",
+                status: "active",
+                joined: "2021",
+                description: "Innovative and forward-thinking. Xylon pushes our family toward new horizons."
+            },
+            sydmu: {
+                name: "Sydmu",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "A fresh perspective on family traditions. Sydmu helps us evolve while staying true to our roots."
+            },
+            // Zoe's Children
+            lex: {
+                name: "Lex",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "A bright young mind with great potential. Lex represents the future of our family."
+            },
+            zach: {
+                name: "Zach",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "Energetic and enthusiastic. Zach brings youth and vitality to family gatherings."
+            },
+            nikko: {
+                name: "Nikko",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "A natural leader in the making. Nikko already shows signs of great things to come."
+            },
+            rose: {
+                name: "Rose",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "Beautiful inside and out. Rose's presence brightens any room."
+            },
+            angel: {
+                name: "Angel",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "True to their name, Angel brings goodness and light to our family."
+            },
+            luna: {
+                name: "Luna",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "Mysterious and magical. Luna's creativity knows no bounds."
+            },
+            chin: {
+                name: "Chin",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "A determined young soul. Chin never gives up on family goals."
+            },
+            // Potatoo's Children
+            stanlie: {
+                name: "Stanlie",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "A reliable friend to all. Stanlie's loyalty is unquestionable."
+            },
+            kylo: {
+                name: "Kylo",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "Strong and protective. Kylo takes after their parent's best qualities."
+            },
+            yuno: {
+                name: "Yuno",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "Intelligent and observant. Yuno notices things others miss."
+            },
+            reigo: {
+                name: "Reigo",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "A natural problem-solver. Reigo finds solutions where others see obstacles."
+            },
+            harry: {
+                name: "Harry",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "Charming and charismatic. Harry makes friends easily for the family."
+            },
+            makoy: {
+                name: "Makoy",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "Creative and artistic. Makoy expresses our family's soul through art."
+            },
+            // Red's Children
+            lucio: {
+                name: "Lucio",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "A bright spark in the family. Lucio's enthusiasm is contagious."
+            },
+            drag: {
+                name: "Drag",
+                role: "Child",
+                status: "active",
+                joined: "2023",
+                description: "Fierce and protective. Drag lives up to their powerful name."
+            },
+            // Xylon's Children
+            gabriel: {
+                name: "Gabriel",
+                role: "Child",
+                status: "legendary",
+                joined: "2023",
+                description: "A messenger of hope for our family. Gabriel's presence is truly special."
+            },
+            // Yoshinaga - Scaletta
+            dexie: {
+                name: "𝘋𝘦𝘹𝘪𝘦",
+                role: "Mommy",
+                status: "active",
+                joined: "2020",
+                description: "The bridge between Yoshinaga and Scaletta families. Dexie's diplomacy keeps our union strong."
+            },
+            lilith: {
+                name: "Lilith",
+                role: "Mom",
+                status: "legendary",
+                joined: "2019",
+                description: "A powerful force in the family. Lilith's influence extends across all family branches."
+            },
+            // Yoshinaga - Scaletta Siblings
+            kenji: {
+                name: "Kenji",
+                role: "Sibling",
+                status: "active",
+                joined: "2021",
+                description: "A warrior at heart. Kenji protects our family with honor and courage."
+            },
+            mateo: {
+                name: "Mateo",
+                role: "Sibling",
+                status: "active",
+                joined: "2022",
+                description: "A gift to our family. Mateo brings joy and laughter to all."
+            },
+            neal: {
+                name: "Neal",
+                role: "Sibling",
+                status: "active",
+                joined: "2022",
+                description: "A steady presence. Neal provides stability in uncertain times."
+            },
+            rich: {
+                name: "Rich",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "Generous and kind. Rich enriches our family in countless ways."
+            },
+            jco: {
+                name: "Jco",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "Cool under pressure. Jco handles family crises with ease."
+            },
+            justine: {
+                name: "Justine",
+                role: "Sibling",
+                status: "active",
+                joined: "2022",
+                description: "Fair and just. Justine ensures equality in all family matters."
+            },
+            kiwei: {
+                name: "Kiwei",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "A unique perspective. Kiwei sees the world differently, helping us grow."
+            },
+            wayde: {
+                name: "Wayde",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "A pathfinder for our family. Wayde shows us new ways forward."
+            },
+            hans: {
+                name: "Hans",
+                role: "Sibling",
+                status: "active",
+                joined: "2022",
+                description: "A man of his word. Hans's integrity is family legend."
+            },
+            renzle: {
+                name: "Renzle",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "A rising talent. Renzle's skills benefit the entire family."
+            },
+            radj: {
+                name: "Radj",
+                role: "Sibling",
+                status: "active",
+                joined: "2023",
+                description: "Royal in bearing. Radj brings dignity to our family name."
+            },
+            // Kenji's Children
+            beelzebub: {
+                name: "Beelzebub",
+                role: "Child",
+                status: "legendary",
+                joined: "2023",
+                description: "A name that commands respect. Beelzebub's power is matched only by their loyalty to family."
+            }
+        };
+
+        // Loading Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 1500);
+        });
+
+        // Animated Background Particles
+        function createParticles() {
+            const bgAnimation = document.getElementById('bgAnimation');
+            const particleCount = 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('bg-particle');
+                
+                // Random size
+                const size = Math.random() * 100 + 50;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Random position
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                particle.style.left = `${posX}%`;
+                particle.style.top = `${posY}%`;
+                
+                // Random animation
+                const duration = Math.random() * 20 + 10;
+                const delay = Math.random() * 5;
+                particle.style.animation = `float ${duration}s ease-in-out ${delay}s infinite alternate`;
+                
+                bgAnimation.appendChild(particle);
+            }
+        }
+
+        // Float animation for particles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float {
+                0% {
+                    transform: translate(0, 0) scale(1);
+                    opacity: 0.1;
+                }
+                50% {
+                    transform: translate(30px, -30px) scale(1.1);
+                    opacity: 0.2;
+                }
+                100% {
+                    transform: translate(-20px, 20px) scale(0.9);
+                    opacity: 0.1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        createParticles();
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                
+                if (targetSection) {
+                    window.scrollTo({
+                        top: targetSection.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Modal functionality
+        const modal = document.getElementById('memberModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalRole = document.getElementById('modalRole');
+        const modalStatus = document.getElementById('modalStatus');
+        const modalJoined = document.getElementById('modalJoined');
+        const modalDescription = document.getElementById('modalDescription');
+
+        function openModal(memberId) {
+            const memberData = familyMembersData[memberId];
+            
+            if (memberData) {
+                modalTitle.textContent = memberData.name;
+                modalRole.textContent = memberData.role;
+                modalJoined.textContent = memberData.joined;
+                modalDescription.textContent = memberData.description;
+                
+                // Set status with appropriate styling
+                modalStatus.innerHTML = '';
+                const statusSpan = document.createElement('span');
+                statusSpan.className = `modal-status status-${memberData.status}`;
+                statusSpan.textContent = memberData.status.charAt(0).toUpperCase() + memberData.status.slice(1);
+                modalStatus.appendChild(statusSpan);
+                
+                modal.classList.add('active');
+            }
+        }
+
+        // Open modal when clicking on family members
+        document.querySelectorAll('.family-member').forEach(member => {
+            member.addEventListener('click', () => {
+                const memberId = member.getAttribute('data-member-id');
+                openModal(memberId);
+            });
+        });
+
+        // Close modal
+        modalClose.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+
+        // Child name interactions
+        document.querySelectorAll('.child-name').forEach(child => {
+            child.addEventListener('click', () => {
+                const memberId = child.getAttribute('data-member-id');
+                openModal(memberId);
+            });
+        });
+
+        // Family badge interactions
+        document.querySelectorAll('.family-badge').forEach(badge => {
+            badge.addEventListener('click', () => {
+                const familyName = badge.textContent;
+                // Find corresponding section
+                const sections = {
+                    'Yoshinaga': '#yoshinaga-siblings',
+                    'Vercinelli': '#vercinelli-pollo',
+                    'Hayasaka': '#hayasaka',
+                    'Hara': '#hara-scaletta',
+                    'Scaletta': '#yoshinaga-scaletta'
+                };
+                
+                const targetId = sections[familyName];
+                if (targetId) {
+                    const targetSection = document.querySelector(targetId);
+                    if (targetSection) {
+                        window.scrollTo({
+                            top: targetSection.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+            });
+        });
+
+        // Add subtle sound effect on hover (using Web Audio API)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playHoverSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        // Add sound to hover effects
+        document.querySelectorAll('.family-member, .child-name, .nav-link, .social-link, .family-badge').forEach(element => {
+            element.addEventListener('mouseenter', () => {
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+                playHoverSound();
+            });
+        });
+    </script>
+</body>
+</html>
